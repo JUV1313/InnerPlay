@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>מסביב לחסר</title>
+  <style>
+    :root {
+      --bg: #060a11;
+      --bg-soft: rgba(12, 18, 31, 0.85);
+      --panel: rgba(10, 15, 26, 0.9);
+      --text: #f5f7fb;
+      --muted: #c0cae0;
+      --line: rgba(255, 255, 255, 0.12);
+      --ring: rgba(255, 255, 255, 0.18);
+      --accent: #cfe3ff;
+      --accent-soft: rgba(207, 227, 255, 0.16);
+      --good: #d9ffe1;
+      --danger: #ffd6d6;
+      --focus: #ffffff;
+      --stress-opacity: 0;
+      --shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(70, 102, 164, 0.22), transparent 32%),
+        radial-gradient(circle at 80% 20%, rgba(150, 177, 255, 0.12), transparent 28%),
+        linear-gradient(180deg, #09111f 0%, var(--bg) 72%);
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: min(100%, 920px);
+      min-height: 100vh;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .panel h1,
+    .panel h2,
+    .panel p {
+      margin: 0 0 10px;
+    }
+
+    .lede {
+      font-size: 1.02rem;
+      color: var(--muted);
+      max-width: 44rem;
+      line-height: 1.6;
+    }
+
+    .small {
+      font-size: 0.94rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      font: inherit;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 12px 16px;
+      min-width: 44px;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    button:hover { background: rgba(255, 255, 255, 0.1); }
+    button:active { transform: translateY(1px); }
+
+    .primary {
+      background: rgba(207, 227, 255, 0.14);
+      border-color: rgba(207, 227, 255, 0.35);
+    }
+
+    button:focus-visible,
+    .fragment:focus-visible,
+    .orbit-slot:focus-visible,
+    .center-zone:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .game-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1 1 auto;
+    }
+
+    .scene {
+      position: relative;
+      min-height: min(74vh, 820px);
+      border-radius: 26px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05), transparent 26%),
+        radial-gradient(circle at 50% 50%, rgba(130, 164, 248, 0.06), transparent 40%),
+        linear-gradient(180deg, rgba(20, 30, 46, 0.98), rgba(4, 7, 12, 1));
+      box-shadow: var(--shadow);
+      touch-action: none;
+      isolation: isolate;
+    }
+
+    .scene::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 138, 138, var(--stress-opacity)), transparent 48%),
+        radial-gradient(circle at 50% 55%, rgba(0, 0, 0, 0.45), transparent 60%);
+      transition: background 240ms ease;
+      z-index: 2;
+    }
+
+    .scene.shake {
+      animation: scenePulse 420ms ease;
+    }
+
+    @keyframes scenePulse {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-4px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-2px); }
+      80% { transform: translateX(2px); }
+      100% { transform: translateX(0); }
+    }
+
+    #sceneSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .skyline {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03), transparent 22%),
+        radial-gradient(circle at 16% 14%, rgba(255, 255, 255, 0.06), transparent 0.6%),
+        radial-gradient(circle at 74% 18%, rgba(255, 255, 255, 0.05), transparent 0.6%),
+        radial-gradient(circle at 68% 36%, rgba(255, 255, 255, 0.05), transparent 0.5%),
+        radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.04), transparent 0.6%),
+        radial-gradient(circle at 23% 76%, rgba(255, 255, 255, 0.04), transparent 0.4%),
+        radial-gradient(circle at 82% 72%, rgba(255, 255, 255, 0.04), transparent 0.4%);
+      opacity: 0.9;
+    }
+
+    .center-zone,
+    .orbit-slot,
+    .fragment {
+      position: absolute;
+      transform: translate(-50%, -50%);
+    }
+
+    .center-zone {
+      z-index: 3;
+      width: clamp(96px, 22vw, 126px);
+      height: clamp(96px, 22vw, 126px);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, rgba(0, 0, 0, 0.5), rgba(9, 12, 18, 0.96));
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 0 32px rgba(255, 255, 255, 0.07), 0 0 70px rgba(0, 0, 0, 0.42);
+    }
+
+    .center-zone::before {
+      content: "";
+      position: absolute;
+      inset: 12%;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .center-zone-label {
+      position: absolute;
+      left: 50%;
+      top: calc(50% + clamp(64px, 13vw, 92px));
+      transform: translateX(-50%);
+      z-index: 3;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.92rem;
+      pointer-events: none;
+    }
+
+    .orbit-slot {
+      z-index: 3;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .orbit-slot[data-filled="true"] {
+      background: rgba(217, 255, 225, 0.08);
+      border-color: rgba(217, 255, 225, 0.38);
+    }
+
+    .orbit-slot::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .fragment-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+    }
+
+    .fragment {
+      z-index: 4;
+      width: clamp(64px, 16vw, 82px);
+      min-height: clamp(64px, 16vw, 82px);
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background:
+        radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 34%, rgba(143, 183, 255, 0.2) 85%),
+        linear-gradient(180deg, rgba(50, 70, 113, 0.8), rgba(18, 24, 42, 0.95));
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 0 24px rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      line-height: 1.2;
+      color: var(--text);
+      user-select: none;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .fragment[data-selected="true"] {
+      box-shadow: 0 0 0 3px rgba(207, 227, 255, 0.28), 0 14px 35px rgba(0, 0, 0, 0.38), inset 0 0 24px rgba(255, 255, 255, 0.08);
+    }
+
+    .fragment[data-placed="true"] {
+      cursor: default;
+      border-color: rgba(217, 255, 225, 0.42);
+      background:
+        radial-gradient(circle at 28% 24%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.08) 34%, rgba(170, 255, 191, 0.18) 85%),
+        linear-gradient(180deg, rgba(44, 73, 66, 0.9), rgba(19, 29, 27, 0.95));
+    }
+
+    .fragment-label {
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-wrap: balance;
+    }
+
+    .fragment.dragging {
+      cursor: grabbing;
+      z-index: 6;
+    }
+
+    .helper {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .helper-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 12px 14px;
+      color: var(--muted);
+      line-height: 1.55;
+      font-size: 0.94rem;
+    }
+
+    details {
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 12px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      list-style: none;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .end-panel {
+      display: grid;
+      gap: 10px;
+    }
+
+    .end-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 10px; }
+      .panel { border-radius: 18px; padding: 16px; }
+      .hud { align-items: stretch; }
+      .hud, .helper { grid-template-columns: 1fr; }
+      .hud { flex-direction: column; }
+      .scene { min-height: 64vh; }
+      .chip { width: 100%; justify-content: space-between; }
+      .actions button { flex: 1 1 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section id="startPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+      <h1 id="startTitle">מסביב לחסר</h1>
+      <p class="lede">מיקרו-משחק על אובדן וזיכרון. המטרה אינה "לנצח" את החסר, אלא להרגיש איך המרחב מגיב לניסיון לסגור אותו, לעומת ניסיון לארגן חיים סביבו.</p>
+      <p class="small">כ 90 שניות. אם הנושא רגיש עבורך כרגע, אפשר פשוט לא להיכנס.</p>
+      <details>
+        <summary>עזרה ונגישות</summary>
+        <p class="small">מגע או עכבר: גררו חלקים ושחררו. מקלדת: בחרו חלק עם Enter, עברו למרכז או לאחד המסלולים ולחצו Enter כדי להניח אותו. אפשר גם להזיז חלק עם חיצים כשהוא בפוקוס.</p>
+      </details>
+      <div class="actions">
+        <button id="startBtn" class="primary">להתחיל</button>
+      </div>
+    </section>
+
+    <section id="hud" class="hud hidden" aria-label="מצב המשחק">
+      <div class="hud-group">
+        <div class="chip">זמן נותר <strong id="timeValue">90</strong></div>
+        <div class="chip">שברים במסלול <strong id="placedValue">0</strong><span aria-hidden="true">/</span><strong>5</strong></div>
+      </div>
+      <div class="hud-group">
+        <button id="restartBtn">להתחיל מחדש</button>
+      </div>
+    </section>
+
+    <section id="gameWrap" class="game-wrap hidden" aria-label="מרחב המשחק">
+      <div id="scene" class="scene">
+        <svg id="sceneSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.22)" />
+              <stop offset="70%" stop-color="rgba(255,255,255,0.03)" />
+              <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="26" fill="url(#glow)"></circle>
+          <circle cx="50" cy="50" r="20" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="0.28" stroke-dasharray="1.2 1.2"></circle>
+          <circle cx="50" cy="50" r="11" fill="rgba(0,0,0,0.55)" stroke="rgba(255,255,255,0.18)" stroke-width="0.28"></circle>
+          <g id="connectorLayer"></g>
+        </svg>
+        <div class="skyline" aria-hidden="true"></div>
+        <button id="centerZone" class="center-zone" type="button" aria-label="החסר במרכז, אפשר לנסות להניח כאן את החלק הנבחר"></button>
+        <div class="center-zone-label" aria-hidden="true">החסר</div>
+        <div id="orbitLayer"></div>
+        <div id="fragmentLayer" class="fragment-layer"></div>
+      </div>
+
+      <div class="helper">
+        <div class="helper-card" id="hintText">גררו חלקים. יש ניסיונות שלא ירגיעו את המרחב.</div>
+        <div class="helper-card">המשחק מסיים כשהמסלול מקבל צורה, או כשהזמן נגמר.</div>
+      </div>
+    </section>
+
+    <section id="endPanel" class="panel hidden" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+      <div class="end-panel">
+        <h2 id="endTitle">סיכום</h2>
+        <div id="endBody" class="lede"></div>
+        <div class="end-metrics">
+          <div class="chip">ניסיונות למרכז <strong id="triesValue">0</strong></div>
+          <div class="chip">שברים שנשארו במסלול <strong id="orbitValue">0</strong></div>
+        </div>
+        <div class="actions">
+          <button id="playAgainBtn" class="primary">לשחק שוב</button>
+          <button id="backToStartBtn">לחזור למסך הפתיחה</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="liveRegion" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </main>
+
+  <script>
+    /*
+      README
+      שם: מסביב לחסר
+      מטרה: פרוטוטיפ HTML/CSS/JS יחיד, קצר ונגיש יחסית, למיקרו-משחק אינטרוספקטיבי על אבל.
+
+      עיקרון פסיכולוגי:
+      - מודל התהליך הכפול של אבל, Stroebe & Schut, 1999.
+      - Continuing bonds, קשר מתמשך עם מה שאבד.
+      - Meaning reconstruction, Neimeyer, 2019.
+      - המסך המסכם משמש דה-בריפינג קצר לאחר החוויה.
+
+      איך לשנות מהר:
+      - טקסטים: חפשו GAME_COPY.
+      - צבעים: חפשו CSS variables ב :root.
+      - שברים: חפשו FRAGMENT_LABELS.
+      - משך המשחק ויעד ההשלמה: חפשו GAME_SECONDS ו REQUIRED_ORBITS.
+
+      רישיון MIT
+      Copyright (c) 2026
+
+      Permission is hereby granted, free of charge, to any person obtaining a copy
+      of this software and associated documentation files (the "Software"), to deal
+      in the Software without restriction, including without limitation the rights
+      to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+      copies of the Software, and to permit persons to whom the Software is
+      furnished to do so, subject to the following conditions:
+
+      The above copyright notice and this permission notice shall be included in all
+      copies or substantial portions of the Software.
+
+      THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+      IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+      FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+      AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+      LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+      OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+      SOFTWARE.
+    */
+
+    (() => {
+      "use strict";
+
+      const GAME_SECONDS = 90;
+      const REQUIRED_ORBITS = 5;
+      const FRAGMENT_LABELS = ["קול", "ריח", "בדיחה", "תאריך", "מקום", "הרגל", "מבט", "שיר"];
+
+      const GAME_COPY = {
+        introHint: "גררו חלקים. יש ניסיונות שלא ירגיעו את המרחב.",
+        orbitAnnounce: (label, count) => `${label} מצא מקום במסלול. כרגע ${count} חלקים במסלול.`,
+        centerAnnounce: (label) => `${label} לא סגר את המרכז. אפשר לנסות לבנות מקום סביבו.`,
+        noSelected: "קודם בחרו חלק אחד.",
+        selected: (label) => `${label} נבחר. אפשר לגרור, או להניח במרכז או באחד המסלולים.`,
+        endMostlyCenter: {
+          title: "המרכז נשאר ריק",
+          body: [
+            "ניסית לסגור את החסר ישירות. המערכת לא נרגעה כשהמרכז נמחק, אלא כשהתחילה להופיע צורה סביבו.",
+            "איפה בחיים שלך אתה עדיין מנסה לתקן דבר שאולי אי אפשר לסגור, אבל אולי אפשר לשאת אחרת?"
+          ]
+        },
+        endMostlyOrbit: {
+          title: "נבנה מסלול סביב החסר",
+          body: [
+            "החסר לא נעלם, אבל המרחב נהיה נסבל יותר כשהחלקים קיבלו מקום סביבו ולא בתוכו.",
+            "איזה זיכרון, הרגל או קשר עדיין יכול לקבל מקום בחיים שלך בלי לדרוש שהכאב ייעלם לגמרי?"
+          ]
+        },
+        endMixed: {
+          title: "בין סגירה לנשיאה",
+          body: [
+            "ניסית גם לסגור את החסר וגם לארגן סביבו צורה. זה קרוב יותר למה שאנשים רבים חווים באבל, תנועה בין מפגש עם האובדן לבין בניית חיים סביבו.",
+            "מתי אתה מחפש סגירה, ומתי אתה כבר מוכן לבנות צורה חדשה סביב מה שאין?"
+          ]
+        }
+      };
+
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const fragmentLayer = document.getElementById("fragmentLayer");
+      const orbitLayer = document.getElementById("orbitLayer");
+      const connectorLayer = document.getElementById("connectorLayer");
+      const scene = document.getElementById("scene");
+      const centerZone = document.getElementById("centerZone");
+      const liveRegion = document.getElementById("liveRegion");
+
+      const startPanel = document.getElementById("startPanel");
+      const hud = document.getElementById("hud");
+      const gameWrap = document.getElementById("gameWrap");
+      const endPanel = document.getElementById("endPanel");
+
+      const startBtn = document.getElementById("startBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const playAgainBtn = document.getElementById("playAgainBtn");
+      const backToStartBtn = document.getElementById("backToStartBtn");
+
+      const timeValue = document.getElementById("timeValue");
+      const placedValue = document.getElementById("placedValue");
+      const triesValue = document.getElementById("triesValue");
+      const orbitValue = document.getElementById("orbitValue");
+      const endTitle = document.getElementById("endTitle");
+      const endBody = document.getElementById("endBody");
+      const hintText = document.getElementById("hintText");
+
+      const state = {
+        running: false,
+        completed: false,
+        startTime: 0,
+        rafId: 0,
+        width: 0,
+        height: 0,
+        centerX: 0,
+        centerY: 0,
+        voidRadius: 0,
+        orbitRadius: 0,
+        slotSnapDistance: 72,
+        selectedFragmentId: null,
+        centerAttempts: 0,
+        orbitsPlaced: 0,
+        stress: 0,
+        fragments: [],
+        slots: []
+      };
+
+      function announce(message) {
+        liveRegion.textContent = "";
+        window.setTimeout(() => {
+          liveRegion.textContent = message;
+        }, 30);
+      }
+
+      function clamp(value, min, max) {
+        return Math.min(max, Math.max(min, value));
+      }
+
+      function randomOuterPosition(index) {
+        const margin = 90;
+        const ring = state.orbitRadius + 120 + (index % 3) * 18;
+        const angle = (Math.PI * 2 * index) / FRAGMENT_LABELS.length + 0.35;
+        return {
+          x: clamp(state.centerX + Math.cos(angle) * ring, margin, state.width - margin),
+          y: clamp(state.centerY + Math.sin(angle) * ring, margin, state.height - margin)
+        };
+      }
+
+      function computeLayout() {
+        const rect = scene.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) {
+          return;
+        }
+        const oldWidth = state.width || rect.width;
+        const oldHeight = state.height || rect.height;
+
+        state.width = rect.width;
+        state.height = rect.height;
+        state.centerX = rect.width / 2;
+        state.centerY = rect.height / 2;
+        state.voidRadius = Math.min(rect.width, rect.height) * 0.11;
+        state.orbitRadius = Math.min(rect.width, rect.height) * 0.28;
+        state.slotSnapDistance = Math.max(64, Math.min(rect.width, rect.height) * 0.11);
+
+        const slotCount = 8;
+        state.slots = Array.from({ length: slotCount }, (_, i) => {
+          const angle = -Math.PI / 2 + (Math.PI * 2 * i) / slotCount;
+          return {
+            id: `slot-${i}`,
+            angle,
+            x: state.centerX + Math.cos(angle) * state.orbitRadius,
+            y: state.centerY + Math.sin(angle) * state.orbitRadius,
+            filledBy: state.slots[i]?.filledBy ?? null,
+            button: state.slots[i]?.button ?? null
+          };
+        });
+
+        if (state.fragments.length) {
+          state.fragments.forEach((fragment, index) => {
+            if (fragment.placed && Number.isInteger(fragment.slotIndex) && state.slots[fragment.slotIndex]) {
+              fragment.x = state.slots[fragment.slotIndex].x;
+              fragment.y = state.slots[fragment.slotIndex].y;
+            } else {
+              fragment.x = fragment.x * (rect.width / oldWidth);
+              fragment.y = fragment.y * (rect.height / oldHeight);
+              fragment.x = clamp(fragment.x, 46, rect.width - 46);
+              fragment.y = clamp(fragment.y, 46, rect.height - 46);
+              if (!Number.isFinite(fragment.x) || !Number.isFinite(fragment.y)) {
+                const pos = randomOuterPosition(index);
+                fragment.x = pos.x;
+                fragment.y = pos.y;
+              }
+            }
+          });
+        }
+
+        positionCenterZone();
+        buildSlots();
+        render(performance.now());
+      }
+
+      function positionCenterZone() {
+        centerZone.style.left = `${state.centerX}px`;
+        centerZone.style.top = `${state.centerY}px`;
+      }
+
+      function createInitialFragments() {
+        fragmentLayer.innerHTML = "";
+        state.fragments = FRAGMENT_LABELS.map((label, index) => {
+          const pos = randomOuterPosition(index);
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "fragment";
+          button.setAttribute("data-id", String(index));
+          button.setAttribute("data-selected", "false");
+          button.setAttribute("data-placed", "false");
+          button.setAttribute("aria-label", `חלק ${label}`);
+          button.innerHTML = `<span class="fragment-label">${label}</span>`;
+
+          const fragment = {
+            id: index,
+            label,
+            x: pos.x,
+            y: pos.y,
+            button,
+            placed: false,
+            slotIndex: null,
+            dragging: false,
+            movedDuringPointer: false,
+            pointerOffsetX: 0,
+            pointerOffsetY: 0,
+            driftSeed: index * 0.83 + 0.2
+          };
+
+          setupFragmentEvents(fragment);
+          fragmentLayer.appendChild(button);
+          return fragment;
+        });
+      }
+
+      function buildSlots() {
+        orbitLayer.innerHTML = "";
+        state.slots.forEach((slot, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "orbit-slot";
+          button.style.left = `${slot.x}px`;
+          button.style.top = `${slot.y}px`;
+          button.dataset.filled = slot.filledBy !== null ? "true" : "false";
+          button.setAttribute("aria-label", `מסלול ${index + 1}`);
+
+          button.addEventListener("click", () => {
+            placeSelectedOnSlot(index);
+          });
+
+          button.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              placeSelectedOnSlot(index);
+            }
+          });
+
+          slot.button = button;
+          orbitLayer.appendChild(button);
+        });
+        renderConnectors();
+      }
+
+      function setupFragmentEvents(fragment) {
+        const el = fragment.button;
+
+        el.addEventListener("click", () => {
+          if (!fragment.movedDuringPointer) {
+            selectFragment(fragment.id);
+          }
+          fragment.movedDuringPointer = false;
+        });
+
+        el.addEventListener("keydown", (event) => {
+          if (fragment.placed || !state.running) {
+            return;
+          }
+
+          const step = event.shiftKey ? 32 : 18;
+          let moved = false;
+
+          if (event.key === "ArrowUp") {
+            fragment.y -= step;
+            moved = true;
+          } else if (event.key === "ArrowDown") {
+            fragment.y += step;
+            moved = true;
+          } else if (event.key === "ArrowLeft") {
+            fragment.x -= step;
+            moved = true;
+          } else if (event.key === "ArrowRight") {
+            fragment.x += step;
+            moved = true;
+          } else if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            selectFragment(fragment.id);
+            return;
+          }
+
+          if (moved) {
+            event.preventDefault();
+            fragment.x = clamp(fragment.x, 46, state.width - 46);
+            fragment.y = clamp(fragment.y, 46, state.height - 46);
+            selectFragment(fragment.id, false);
+            render(performance.now());
+          }
+        });
+
+        el.addEventListener("pointerdown", (event) => {
+          if (!state.running || fragment.placed) {
+            return;
+          }
+          fragment.dragging = true;
+          fragment.movedDuringPointer = false;
+          selectFragment(fragment.id, false);
+          el.classList.add("dragging");
+
+          const sceneRect = scene.getBoundingClientRect();
+          const pointerX = event.clientX - sceneRect.left;
+          const pointerY = event.clientY - sceneRect.top;
+          fragment.pointerOffsetX = pointerX - fragment.x;
+          fragment.pointerOffsetY = pointerY - fragment.y;
+
+          if (el.setPointerCapture) {
+            el.setPointerCapture(event.pointerId);
+          }
+        });
+
+        el.addEventListener("pointermove", (event) => {
+          if (!fragment.dragging) {
+            return;
+          }
+          const sceneRect = scene.getBoundingClientRect();
+          const pointerX = event.clientX - sceneRect.left;
+          const pointerY = event.clientY - sceneRect.top;
+          fragment.x = clamp(pointerX - fragment.pointerOffsetX, 46, state.width - 46);
+          fragment.y = clamp(pointerY - fragment.pointerOffsetY, 46, state.height - 46);
+          fragment.movedDuringPointer = true;
+          render(performance.now());
+        });
+
+        const finishPointer = (event) => {
+          if (!fragment.dragging) {
+            return;
+          }
+          fragment.dragging = false;
+          fragment.button.classList.remove("dragging");
+          if (fragment.button.releasePointerCapture && fragment.button.hasPointerCapture?.(event.pointerId)) {
+            fragment.button.releasePointerCapture(event.pointerId);
+          }
+          handleDrop(fragment);
+        };
+
+        el.addEventListener("pointerup", finishPointer);
+        el.addEventListener("pointercancel", finishPointer);
+      }
+
+      function selectFragment(fragmentId, withAnnouncement = true) {
+        state.selectedFragmentId = fragmentId;
+        state.fragments.forEach((fragment) => {
+          fragment.button.dataset.selected = fragment.id === fragmentId ? "true" : "false";
+        });
+        const fragment = state.fragments.find((item) => item.id === fragmentId);
+        if (fragment && withAnnouncement) {
+          announce(GAME_COPY.selected(fragment.label));
+        }
+      }
+
+      function placeSelectedOnCenter() {
+        const fragment = state.fragments.find((item) => item.id === state.selectedFragmentId);
+        if (!fragment) {
+          announce(GAME_COPY.noSelected);
+          return;
+        }
+        bounceFromCenter(fragment);
+      }
+
+      function placeSelectedOnSlot(slotIndex) {
+        const fragment = state.fragments.find((item) => item.id === state.selectedFragmentId);
+        if (!fragment) {
+          announce(GAME_COPY.noSelected);
+          return;
+        }
+        if (fragment.placed) {
+          return;
+        }
+        const slot = state.slots[slotIndex];
+        if (!slot || slot.filledBy !== null) {
+          announce("המסלול הזה כבר תפוס.");
+          return;
+        }
+        placeFragmentInSlot(fragment, slotIndex);
+      }
+
+      function nearestSlotFor(fragment) {
+        let nearest = null;
+        state.slots.forEach((slot, index) => {
+          if (slot.filledBy !== null) {
+            return;
+          }
+          const distance = Math.hypot(fragment.x - slot.x, fragment.y - slot.y);
+          if (!nearest || distance < nearest.distance) {
+            nearest = { index, distance };
+          }
+        });
+        return nearest;
+      }
+
+      function handleDrop(fragment) {
+        if (!state.running || fragment.placed) {
+          return;
+        }
+
+        const centerDistance = Math.hypot(fragment.x - state.centerX, fragment.y - state.centerY);
+        const ringDistance = Math.abs(centerDistance - state.orbitRadius);
+        const nearest = nearestSlotFor(fragment);
+
+        if (centerDistance <= state.voidRadius * 1.18) {
+          bounceFromCenter(fragment);
+          return;
+        }
+
+        if (nearest && (nearest.distance <= state.slotSnapDistance || ringDistance <= state.slotSnapDistance * 0.56)) {
+          placeFragmentInSlot(fragment, nearest.index);
+          return;
+        }
+
+        render(performance.now());
+      }
+
+      function placeFragmentInSlot(fragment, slotIndex) {
+        const slot = state.slots[slotIndex];
+        if (!slot || slot.filledBy !== null || fragment.placed) {
+          return;
+        }
+
+        fragment.placed = true;
+        fragment.slotIndex = slotIndex;
+        fragment.x = slot.x;
+        fragment.y = slot.y;
+        slot.filledBy = fragment.id;
+        state.orbitsPlaced += 1;
+        state.stress = Math.max(0, state.stress - 0.7);
+
+        fragment.button.dataset.placed = "true";
+        fragment.button.dataset.selected = "false";
+        fragment.button.style.left = `${fragment.x}px`;
+        fragment.button.style.top = `${fragment.y}px`;
+        if (state.selectedFragmentId === fragment.id) {
+          state.selectedFragmentId = null;
+        }
+
+        slot.button.dataset.filled = "true";
+        placedValue.textContent = String(state.orbitsPlaced);
+        hintText.textContent = state.orbitsPlaced >= 3
+          ? "המרחב מתחיל להירגע כשנבנית צורה סביב המרכז."
+          : GAME_COPY.introHint;
+
+        renderConnectors();
+        render(performance.now());
+        announce(GAME_COPY.orbitAnnounce(fragment.label, state.orbitsPlaced));
+
+        if (state.orbitsPlaced >= REQUIRED_ORBITS) {
+          window.setTimeout(endGame, 420);
+        }
+      }
+
+      function bounceFromCenter(fragment) {
+        state.centerAttempts += 1;
+        state.stress = Math.min(1, state.stress + 0.18);
+        triesValue.textContent = String(state.centerAttempts);
+        scene.style.setProperty("--stress-opacity", String(state.stress.toFixed(2)));
+        scene.classList.add("shake");
+        window.setTimeout(() => scene.classList.remove("shake"), prefersReducedMotion ? 20 : 420);
+
+        const angle = Math.random() * Math.PI * 2;
+        const radius = state.orbitRadius + 120 + Math.random() * 50;
+        fragment.x = clamp(state.centerX + Math.cos(angle) * radius, 52, state.width - 52);
+        fragment.y = clamp(state.centerY + Math.sin(angle) * radius, 52, state.height - 52);
+        fragment.button.dataset.selected = "false";
+        if (state.selectedFragmentId === fragment.id) {
+          state.selectedFragmentId = null;
+        }
+        render(performance.now());
+        announce(GAME_COPY.centerAnnounce(fragment.label));
+      }
+
+      function toViewBoxX(x) {
+        return (x / state.width) * 100;
+      }
+
+      function toViewBoxY(y) {
+        return (y / state.height) * 100;
+      }
+
+      function renderConnectors() {
+        connectorLayer.innerHTML = "";
+        state.slots.forEach((slot) => {
+          if (slot.filledBy === null) {
+            return;
+          }
+          const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          line.setAttribute("x1", String(toViewBoxX(state.centerX)));
+          line.setAttribute("y1", String(toViewBoxY(state.centerY)));
+          line.setAttribute("x2", String(toViewBoxX(slot.x)));
+          line.setAttribute("y2", String(toViewBoxY(slot.y)));
+          line.setAttribute("stroke", "rgba(217,255,225,0.52)");
+          line.setAttribute("stroke-width", "0.42");
+          line.setAttribute("stroke-dasharray", "1.4 1.2");
+          connectorLayer.appendChild(line);
+        });
+      }
+
+      function render(now) {
+        state.fragments.forEach((fragment) => {
+          let x = fragment.x;
+          let y = fragment.y;
+
+          if (!prefersReducedMotion && state.running && !fragment.placed && !fragment.dragging) {
+            const amplitude = 7 - state.stress * 3;
+            x += Math.sin(now / 860 + fragment.driftSeed) * amplitude;
+            y += Math.cos(now / 1070 + fragment.driftSeed) * amplitude * 0.65;
+          }
+
+          fragment.button.style.left = `${x}px`;
+          fragment.button.style.top = `${y}px`;
+        });
+
+        state.slots.forEach((slot) => {
+          slot.button.style.left = `${slot.x}px`;
+          slot.button.style.top = `${slot.y}px`;
+        });
+
+        scene.style.setProperty("--stress-opacity", String(state.stress.toFixed(2)));
+      }
+
+      function resetState() {
+        window.cancelAnimationFrame(state.rafId);
+        state.running = false;
+        state.completed = false;
+        state.startTime = 0;
+        state.selectedFragmentId = null;
+        state.centerAttempts = 0;
+        state.orbitsPlaced = 0;
+        state.stress = 0;
+        timeValue.textContent = String(GAME_SECONDS);
+        placedValue.textContent = "0";
+        triesValue.textContent = "0";
+        orbitValue.textContent = "0";
+        hintText.textContent = GAME_COPY.introHint;
+
+        connectorLayer.innerHTML = "";
+        scene.classList.remove("shake");
+        scene.style.setProperty("--stress-opacity", "0");
+
+        state.slots = [];
+        state.fragments = [];
+        computeLayout();
+        createInitialFragments();
+        renderConnectors();
+        render(performance.now());
+      }
+
+      function startGame() {
+        startPanel.classList.add("hidden");
+        endPanel.classList.add("hidden");
+        hud.classList.remove("hidden");
+        gameWrap.classList.remove("hidden");
+
+        requestAnimationFrame(() => {
+          resetState();
+          state.running = true;
+          state.startTime = performance.now();
+          centerZone.focus();
+          announce("המשחק התחיל.");
+          state.rafId = requestAnimationFrame(tick);
+        });
+      }
+
+      function backToStart() {
+        window.cancelAnimationFrame(state.rafId);
+        state.running = false;
+        endPanel.classList.add("hidden");
+        hud.classList.add("hidden");
+        gameWrap.classList.add("hidden");
+        startPanel.classList.remove("hidden");
+        startBtn.focus();
+      }
+
+      function tick(now) {
+        if (!state.running) {
+          return;
+        }
+        const elapsed = (now - state.startTime) / 1000;
+        const left = Math.max(0, Math.ceil(GAME_SECONDS - elapsed));
+        timeValue.textContent = String(left);
+
+        render(now);
+
+        if (elapsed >= GAME_SECONDS) {
+          endGame();
+          return;
+        }
+
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function chooseEndingCopy() {
+        if (state.centerAttempts >= state.orbitsPlaced + 2) {
+          return GAME_COPY.endMostlyCenter;
+        }
+        if (state.orbitsPlaced >= state.centerAttempts) {
+          return GAME_COPY.endMostlyOrbit;
+        }
+        return GAME_COPY.endMixed;
+      }
+
+      function endGame() {
+        if (state.completed) {
+          return;
+        }
+        state.completed = true;
+        state.running = false;
+        window.cancelAnimationFrame(state.rafId);
+
+        const ending = chooseEndingCopy();
+        endTitle.textContent = ending.title;
+        endBody.innerHTML = ending.body.map((paragraph) => `<p>${paragraph}</p>`).join("");
+        triesValue.textContent = String(state.centerAttempts);
+        orbitValue.textContent = String(state.orbitsPlaced);
+
+        hud.classList.add("hidden");
+        gameWrap.classList.add("hidden");
+        endPanel.classList.remove("hidden");
+        playAgainBtn.focus();
+        announce("המשחק הסתיים.");
+      }
+
+      centerZone.addEventListener("click", placeSelectedOnCenter);
+      centerZone.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          placeSelectedOnCenter();
+        }
+      });
+
+      startBtn.addEventListener("click", startGame);
+      restartBtn.addEventListener("click", startGame);
+      playAgainBtn.addEventListener("click", startGame);
+      backToStartBtn.addEventListener("click", backToStart);
+
+      window.addEventListener("resize", () => {
+        computeLayout();
+      });
+
+      startBtn.focus();
+    })();
+  </script>
+</body>
+</html>
